@@ -123,6 +123,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.ceil
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.math.roundToInt
 
 // ---------- Цвета приложения ----------
@@ -1293,6 +1295,25 @@ fun ChatScreen(
     var showSendBolts by remember { mutableStateOf(false) }   // NEW3: окно «Передать молнии»
     val listState = rememberLazyListState()
 
+    // ID уже показанных сообщений: при первом открытии старые сообщения не запускают эффект.
+    val messageIds = remember(messages) { messages.map { it.id } }
+    var knownMessageIds by remember { mutableStateOf(messageIds.toSet()) }
+    var snowBurstIds by remember { mutableStateOf(emptySet<String>()) }
+
+    LaunchedEffect(messageIds) {
+        val currentIds = messageIds.toSet()
+        val addedIds = currentIds - knownMessageIds
+        knownMessageIds = currentIds
+        if (addedIds.isNotEmpty()) {
+            snowBurstIds = snowBurstIds + addedIds
+            try {
+                delay(950)
+            } finally {
+                snowBurstIds = snowBurstIds - addedIds
+            }
+        }
+    }
+
     StatusBarColor(Tg.bar())
 
     // Начали править сообщение: кладём его текст в поле ввода
@@ -1641,6 +1662,7 @@ fun ChatScreen(
                             key = { _, it -> if (it is Message) "msg_${it.id}" else "day_$it" }
                         ) { i, row ->
                             if (row is Message) {
+                                Box(Modifier.fillMaxWidth()) {
                                 // Подарок: рисуем карточкой по центру, без обычного пузыря
                                 val giftItem = if (row.gift.isNotEmpty()) giftById(row.gift) else null
                                 if (row.boltTransfer.isNotEmpty()) {
@@ -1692,6 +1714,10 @@ fun ChatScreen(
                                         }
                                     }
                                 }
+                                if (row.id in snowBurstIds) {
+                                    SnowflakeBurst(Modifier.align(Alignment.Center))
+                                }
+                                }
                             } else {
                                 DateChip(row as String)
                             }
@@ -1699,6 +1725,31 @@ fun ChatScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+// Короткий разлёт снежинок поверх только что появившегося сообщения.
+@Composable
+private fun SnowflakeBurst(modifier: Modifier = Modifier) {
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        progress.animateTo(1f, animationSpec = tween(850))
+    }
+
+    Box(modifier) {
+        for (index in 0 until 8) {
+            val angle = (index * 45.0) * (Math.PI / 180.0)
+            Text(
+                text = if (index % 2 == 0) "❄" else "✳",
+                color = Color(0xFF72D7FF),
+                fontSize = 17.sp,
+                modifier = Modifier.graphicsLayer {
+                    translationX = (cos(angle) * progress.value * 42f).toFloat()
+                    translationY = (sin(angle) * progress.value * 30f).toFloat()
+                    alpha = 1f - progress.value
+                }
+            )
         }
     }
 }
