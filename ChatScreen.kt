@@ -12,6 +12,23 @@
 @media(max-width:800px){header{height:auto;min-height:96px;flex-wrap:wrap;gap:15px;padding:20px 0}.brand{font-size:28px}nav{order:3;width:100%;justify-content:space-between;gap:12px}nav a{font-size:14px;padding:12px 0}.download-mini{font-size:14px;padding:12px 17px}.hero{padding-top:24px;min-height:0}.copy{width:100%;text-align:center}.eyebrow{font-size:13px;padding:10px 16px}h1{font-size:clamp(45px,8.8vw,69px);letter-spacing:-2px;margin-top:20px}.description{font-size:20px;margin:auto;max-width:480px}.download{margin:27px auto 0;max-width:100%;font-size:23px;padding:21px 20px;width:390px}.download svg{font-size:31px}.meta{margin:15px auto 0;font-size:14px;width:390px;gap:8px}.art{position:relative;top:auto;right:auto;margin:20px auto -2px;width:100%;max-width:560px;height:460px;background-size:1060px auto;background-position:right -2px top -60px;mask-image:linear-gradient(to bottom,#000 85%,transparent),linear-gradient(to right,transparent,#000 15%);mask-composite:intersect}.features{grid-template-columns:1fr 1fr;margin-top:0;gap:12px}.card{padding:19px 17px;min-height:105px;border-radius:21px}.why{gap:16px;margin-top:35px}.why h2{font-size:32px;letter-spacing:-1px}}
 @media(max-width:420px){.wrap{padding:0 19px}.brand{font-size:25px;gap:11px}.logo{width:46px;height:46px;border-radius:14px}.logo svg{font-size:34px}.download-mini{padding:11px 14px;font-size:13px;gap:7px}nav{gap:6px}nav a{font-size:12px}h1{font-size:46px}.description{font-size:18px}.art{height:385px;background-size:900px auto;background-position:right -3px top -47px}.card{gap:10px;padding:17px 12px}.card>svg{font-size:31px}.card h2{font-size:16px}.card p{font-size:14px}.why h2{font-size:27px}.why{gap:12px}.meta{font-size:13px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* ChatPulse — временное новогоднее оформление */
+body:after{content:"";position:fixed;inset:-320px 0 0;z-index:20;pointer-events:none;opacity:.48;background-image:radial-gradient(2px 2px at 24px 38px,#fff 98%,transparent),radial-gradient(2px 2px at 120px 170px,#dff7ff 98%,transparent),radial-gradient(1.5px 1.5px at 210px 90px,#fff 98%,transparent),radial-gradient(2px 2px at 70px 250px,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 185px 285px,#e8f7ff 98%,transparent);background-size:260px 320px;animation:cpSnow 18s linear infinite}
+@keyframes cpSnow{to{transform:translate3d(-18px,320px,0)}}
+.holiday-banner{display:flex;justify-content:center;align-items:center;gap:10px;margin:12px auto 0;padding:10px 18px;width:max-content;max-width:100%;border:1px solid #8bd9c455;border-radius:30px;background:linear-gradient(110deg,#123d35dd,#28204bdd 55%,#5a263bdd);color:#f4f3ff;font-size:14px;font-weight:700;letter-spacing:.35px;box-shadow:0 5px 24px #18a87920,inset 0 1px 5px #ffffff12}
+.holiday-banner span{filter:drop-shadow(0 0 6px #f4d78a88)}
+header{border-top:2px solid transparent;border-image:linear-gradient(90deg,transparent,#58c99c,#f0d18a,#d96b78,transparent) 1}
+.eyebrow{border-color:#72d7a866;background:linear-gradient(110deg,#174b3bbb,#34205acc 60%,#57283ecc)}
+.eyebrow svg{fill:#f4d78a;stroke:#f4d78a}
+h1 span{background-image:linear-gradient(110deg,#8be0bd,#c6b5ff 52%,#f2c58a)}
+.download{background:linear-gradient(145deg,#218c69 0%,#246c82 48%,#6535b7 100%);border-color:#a9f0d399;box-shadow:inset 0 3px 8px #d5fff466,0 9px 35px #178b6b35}
+.download-mini{border-color:#65c99b55;background:linear-gradient(135deg,#174b3b,#30205b)}
+.card{border-color:#65c99b30}
+.card>svg{color:#65c99b;filter:drop-shadow(0 0 8px #31b98244)}
+.why span{background:linear-gradient(100deg,#8be0bd,#c6b5ff 55%,#f2c58a);background-clip:text;-webkit-background-clip:text;color:transparent}
+@media(prefers-reduced-motion:reduce){body:after{animation:none}}
+
 </style>
 </head>
 <body id="home">
@@ -25,6 +42,7 @@
 <symbol id="android" viewBox="0 0 24 24"><path d="m7 3-2-3M17 3l2-3M4 9h16v9H4zm0-1C4 0 20 0 20 8zM1 10h2v8H1zm20 0h2v8h-2zM6 18h3v6H6zm9 0h3v6h-3z"/><circle cx="8" cy="5" r="1" fill="#080713"/><circle cx="16" cy="5" r="1" fill="#080713"/></symbol>
 </defs></svg>
 <div class="wrap">
+<div class="holiday-banner" role="note"><span>🎄</span> НОВОГОДНЕЕ НАСТРОЕНИЕ В CHATPULSE <span>❄️</span></div>
 <header><a class="brand" href="#home" aria-label="ChatPulse — главная"><span class="logo"><svg><use href="#pulse"/></svg></span>ChatPulse</a><nav aria-label="Главное меню"><a class="active" href="#home">Главная</a><a href="#about">О приложении</a><a href="#features">Возможности</a><a href="#info">FAQ</a></nav><a class="download-mini" href="./ChatPulse.apk" download="ChatPulse.apk"><svg><use href="#down"/></svg>Скачать</a></header>
 <main><section class="hero" aria-labelledby="title"><div class="copy"><div class="eyebrow"><svg><use href="#bolt"/></svg>НОВЫЙ МЕССЕНДЖЕР</div><h1 id="title">Общайся.<br>Делись. Будь<br><span>на связи.</span></h1><p class="description" id="about">ChatPulse — твой новый способ общаться.<br>Быстро, удобно и в одном месте.</p><a class="download" href="./ChatPulse.apk" download="ChatPulse.apk"><svg><use href="#down"/></svg>Скачать ChatPulse</a><p class="meta" id="info"><svg aria-hidden="true"><use href="#android"/></svg>Android<i>·</i>Бесплатно<i>·</i>v2.0</p></div><div class="art" role="img" aria-label="Приложение ChatPulse на экране смартфона"></div></section>
 <section class="features" id="features" aria-label="Возможности ChatPulse"><article class="card"><svg aria-hidden="true"><use href="#bolt"/></svg><div><h2>Быстро</h2><p>Мгновенное<br>общение</p></div></article><article class="card"><svg aria-hidden="true"><use href="#shield"/></svg><div><h2>Удобно</h2><p>Простой<br>интерфейс</p></div></article><article class="card"><svg aria-hidden="true"><use href="#people"/></svg><div><h2>Для всех</h2><p>Общайся с друзьями</p></div></article><article class="card"><svg aria-hidden="true"><use href="#heart"/></svg><div><h2>Бесплатно</h2><p>Начни пользоваться</p></div></article></section>
