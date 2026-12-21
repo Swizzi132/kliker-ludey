@@ -1722,7 +1722,8 @@ fun ChatScreen(
                                         gift = giftItem,
                                         message = row,
                                         otherName = name,
-                                        canDelete = canDelete(row)
+                                        canDelete = canDelete(row),
+                                        snowBurst = row.id in incomingSnowIds
                                     ) { onDeleteMessage(row.id) }
                                 } else {
                                     val prev = rows.getOrNull(i - 1)
@@ -1831,6 +1832,7 @@ private fun GiftMessage(
     message: Message,
     otherName: String,
     canDelete: Boolean,
+    snowBurst: Boolean = false,
     onDelete: () -> Unit
 ) {
     var menu by remember { mutableStateOf(false) }
@@ -1863,6 +1865,10 @@ private fun GiftMessage(
                     senderName = message.senderName.ifBlank { otherName },
                     isMine = message.isMine
                 )
+            }
+            // Снег появляется только при новом реально полученном подарке.
+            if (snowBurst && !message.isMine && !message.id.startsWith("o_")) {
+                SnowflakeBurst(Modifier.matchParentSize(), spreadX = 1.8f, spreadY = 2.2f)
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(
