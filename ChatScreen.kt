@@ -1298,19 +1298,18 @@ fun ChatScreen(
     // ID уже показанных сообщений: при первом открытии старые сообщения не запускают эффект.
     val messageIds = remember(messages) { messages.map { it.id } }
     var knownMessageIds by remember { mutableStateOf(messageIds.toSet()) }
-    var snowBurstIds by remember { mutableStateOf(emptySet<String>()) }
+    var incomingSnowIds by remember { mutableStateOf(emptySet<String>()) }
+    var sendSnowBurst by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(messageIds) {
+    LaunchedEffect(messageIds, messages) {
         val currentIds = messageIds.toSet()
         val addedIds = currentIds - knownMessageIds
         knownMessageIds = currentIds
-        if (addedIds.isNotEmpty()) {
-            snowBurstIds = snowBurstIds + addedIds
-            try {
-                delay(950)
-            } finally {
-                snowBurstIds = snowBurstIds - addedIds
-            }
+        val incomingIds = messages.filter { it.id in addedIds && !it.isMine }.map { it.id }.toSet()
+        if (incomingIds.isNotEmpty()) {
+            incomingSnowIds = incomingSnowIds + incomingIds
+            delay(900)
+            incomingSnowIds = incomingSnowIds - incomingIds
         }
     }
 
@@ -1591,20 +1590,28 @@ fun ChatScreen(
                                     )
                                 }
                                 if (input.isNotBlank()) {
-                                    IconButton(
-                                        modifier = Modifier.size(48.dp).background(pulseGradient, CircleShape),
-                                        onClick = {
-                                            onSend(input.trim())
-                                            input = ""
-                                            if (!isSaved) onTyping(false)
+                                    Box {
+                                        IconButton(
+                                            modifier = Modifier.size(48.dp).background(pulseGradient, CircleShape),
+                                            onClick = {
+                                                onSend(input.trim())
+                                                sendSnowBurst++
+                                                input = ""
+                                                if (!isSaved) onTyping(false)
+                                            }
+                                        ) {
+                                            Crossfade(editingMsg != null, label = "composerAction") { edit ->
+                                                Icon(
+                                                    if (edit) Icons.Filled.Check else Icons.AutoMirrored.Filled.Send,
+                                                    if (edit) tr("Сохранить", "Save") else tr("Отправить", "Send"),
+                                                    tint = Color.White, modifier = Modifier.size(22.dp)
+                                                )
+                                            }
                                         }
-                                    ) {
-                                        Crossfade(editingMsg != null, label = "composerAction") { edit ->
-                                            Icon(
-                                                if (edit) Icons.Filled.Check else Icons.AutoMirrored.Filled.Send,
-                                                if (edit) tr("Сохранить", "Save") else tr("Отправить", "Send"),
-                                                tint = Color.White, modifier = Modifier.size(22.dp)
-                                            )
+                                        if (sendSnowBurst > 0) {
+                                            key(sendSnowBurst) {
+                                                SnowflakeBurst(Modifier.align(Alignment.Center))
+                                            }
                                         }
                                     }
                                 } else if (editingMsg == null) {
@@ -1709,13 +1716,11 @@ fun ChatScreen(
                                                 pinned = row.id == pinnedId,
                                                 onPin = onPin?.let { f -> { f(row) } },
                                                 onUnpin = onUnpin,
-                                                onQuoteClick = jumpTo
+                                                onQuoteClick = jumpTo,
+                                                 snowBurst = row.id in incomingSnowIds
                                             ) { onDeleteMessage(row.id) }
                                         }
                                     }
-                                }
-                                if (row.id in snowBurstIds) {
-                                    SnowflakeBurst(Modifier.align(Alignment.Center))
                                 }
                                 }
                             } else {
@@ -1797,6 +1802,10 @@ private fun GiftMessage(
                     senderName = message.senderName.ifBlank { otherName },
                     isMine = message.isMine
                 )
+            }
+            if (snowBurst) {
+                SnowflakeBurst(Modifier.align(Alignment.Center))
+            }
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(
@@ -2271,6 +2280,7 @@ fun MessageBubble(
     onPin: (() -> Unit)? = null,                // null = пункта «Закрепить» нет
     onUnpin: (() -> Unit)? = null,              // null = пункта «Открепить» нет
     onQuoteClick: (String) -> Unit = {},        // нажали на цитату (id исходного сообщения)
+    snowBurst: Boolean = false,
     onDelete: () -> Unit
 ) {
     var menu by remember { mutableStateOf(false) }
@@ -2312,6 +2322,7 @@ fun MessageBubble(
         horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start
     ) {
         Box {
+            Box {
             Box(
                 modifier = Modifier
                     .widthIn(max = 368.dp)
