@@ -1324,7 +1324,7 @@ fun ChatScreen(
                 incomingSnowIds = incomingSnowIds + justSentIds
                 ownSendBaseline = null
                 snowScope.launch {
-                    delay(2300)
+                    delay(4000)
                     incomingSnowIds = incomingSnowIds - justSentIds
                 }
             }
@@ -1350,7 +1350,7 @@ fun ChatScreen(
         if (snowIds.isNotEmpty()) {
             incomingSnowIds = incomingSnowIds + snowIds
             snowScope.launch {
-                delay(2300)
+                delay(4000)
                 incomingSnowIds = incomingSnowIds - snowIds
             }
         }
@@ -1782,7 +1782,7 @@ private fun SnowflakeBurst(
 ) {
     val progress = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        progress.animateTo(1f, animationSpec = tween(1900))
+        progress.animateTo(1f, animationSpec = tween(3600))
     }
 
     Box(modifier) {
@@ -1867,7 +1867,7 @@ private fun GiftMessage(
                 )
             }
             // Снег появляется только при новом реально полученном подарке.
-            if (snowBurst && !message.isMine && !message.id.startsWith("o_")) {
+            if (snowBurst && !message.id.startsWith("o_")) {
                 SnowflakeBurst(Modifier.matchParentSize(), spreadX = 1.8f, spreadY = 2.2f)
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
