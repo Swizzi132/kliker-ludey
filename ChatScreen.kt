@@ -1613,7 +1613,7 @@ fun ChatScreen(
                                         }
                                         if (sendSnowBurst > 0) {
                                             key(sendSnowBurst) {
-                                                SnowflakeBurst(Modifier.align(Alignment.Center))
+                                                SnowflakeBurst(Modifier.matchParentSize(), spreadX = 3.2f, spreadY = 3.0f)
                                             }
                                         }
                                     }
@@ -1737,27 +1737,50 @@ fun ChatScreen(
     }
 }
 
-// Короткий разлёт снежинок поверх только что появившегося сообщения.
+// Частицы снега разлетаются из центра пузыря или кнопки отправки.
 @Composable
-private fun SnowflakeBurst(modifier: Modifier = Modifier) {
+private fun SnowflakeBurst(
+    modifier: Modifier = Modifier,
+    spreadX: Float = 1.45f,
+    spreadY: Float = 2.1f
+) {
     val progress = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        progress.animateTo(1f, animationSpec = tween(850))
+        progress.animateTo(1f, animationSpec = tween(1900))
     }
 
     Box(modifier) {
-        for (index in 0 until 8) {
-            val angle = (index * 45.0) * (Math.PI / 180.0)
-            Text(
-                text = if (index % 2 == 0) "❄" else "✳",
-                color = Color(0xFF72D7FF),
-                fontSize = 17.sp,
-                modifier = Modifier.graphicsLayer {
-                    translationX = (cos(angle) * progress.value * 42f).toFloat()
-                    translationY = (sin(angle) * progress.value * 30f).toFloat()
-                    alpha = 1f - progress.value
-                }
-            )
+        Canvas(
+            Modifier
+                .matchParentSize()
+                .graphicsLayer(
+                    scaleX = spreadX,
+                    scaleY = spreadY,
+                    clip = false
+                )
+        ) {
+            val t = progress.value
+            val centerX = size.width / 2f
+            val centerY = size.height / 2f
+            val fade = 1f - ((t - 0.68f) / 0.32f).coerceIn(0f, 1f)
+
+            // Много мелких снежинок-точек разлетаются во все стороны.
+            repeat(46) { index ->
+                val angle = index * 2.3999632f
+                val variation = ((index * 17) % 23) / 23f
+                val distance = size.minDimension * (0.18f + variation * 0.95f) * t
+                val drift = ((index % 7) - 3) * size.minDimension * 0.035f * t
+                val x = centerX + kotlin.math.cos(angle) * distance + drift
+                val y = centerY + kotlin.math.sin(angle) * distance + t * size.minDimension * 0.12f
+                val radius = (1.1f + (index % 4) * 0.55f) * density
+                val tint = if (index % 3 == 0) Color(0xFFBDEBFF) else Color.White
+
+                drawCircle(
+                    color = tint.copy(alpha = fade * (0.72f + (index % 4) * 0.07f)),
+                    radius = radius,
+                    center = Offset(x, y)
+                )
+            }
         }
     }
 }
@@ -2441,7 +2464,7 @@ fun MessageBubble(
                 }
             }
             if (snowBurst) {
-                SnowflakeBurst(Modifier.align(Alignment.Center))
+                SnowflakeBurst(Modifier.matchParentSize())
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 if (onReply != null) {
