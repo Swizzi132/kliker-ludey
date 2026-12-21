@@ -1300,16 +1300,19 @@ fun ChatScreen(
     var knownMessageIds by remember { mutableStateOf(messageIds.toSet()) }
     var incomingSnowIds by remember { mutableStateOf(emptySet<String>()) }
     var sendSnowBurst by remember { mutableIntStateOf(0) }
+    val snowScope = rememberCoroutineScope()
 
-    LaunchedEffect(messageIds, messages) {
+    LaunchedEffect(messageIds) {
         val currentIds = messageIds.toSet()
         val addedIds = currentIds - knownMessageIds
         knownMessageIds = currentIds
         val incomingIds = messages.filter { it.id in addedIds && !it.isMine }.map { it.id }.toSet()
         if (incomingIds.isNotEmpty()) {
             incomingSnowIds = incomingSnowIds + incomingIds
-            delay(900)
-            incomingSnowIds = incomingSnowIds - incomingIds
+            snowScope.launch {
+                delay(900)
+                incomingSnowIds = incomingSnowIds - incomingIds
+            }
         }
     }
 
