@@ -1295,23 +1295,63 @@ fun ChatScreen(
     var showSendBolts by remember { mutableStateOf(false) }   // NEW3: окно «Передать молнии»
     val listState = rememberLazyListState()
 
-    // ID уже показанных сообщений: при первом открытии старые сообщения не запускают эффект.
+    // Первую загруженную историю принимаем за исходную: старые сообщения не запускают снег.
     val messageIds = remember(messages) { messages.map { it.id } }
-    var knownMessageIds by remember { mutableStateOf(messageIds.toSet()) }
+    var knownMessageIds by remember { mutableStateOf(emptySet<String>()) }
+    var hasLoadedInitialMessages by remember { mutableStateOf(false) }
     var incomingSnowIds by remember { mutableStateOf(emptySet<String>()) }
-    var sendSnowBurst by remember { mutableIntStateOf(0) }
+    var ownSendBaseline by remember { mutableStateOf<Set<String>?>(null) }
     val snowScope = rememberCoroutineScope()
 
     LaunchedEffect(messageIds) {
         val currentIds = messageIds.toSet()
+
+        // Пока история ещё загружается, не считаем её старые сообщения новыми.
+        if (!hasLoadedInitialMessages) {
+            if (currentIds.isEmpty()) return@LaunchedEffect
+
+            val baseline = ownSendBaseline
+            val justSentIds = if (baseline != null) {
+                messages.filter { it.id !in baseline && it.isMine }.map { it.id }.toSet()
+            } else {
+                emptySet()
+            }
+
+            knownMessageIds = currentIds
+            hasLoadedInitialMessages = true
+
+            if (justSentIds.isNotEmpty()) {
+                incomingSnowIds = incomingSnowIds + justSentIds
+                ownSendBaseline = null
+                snowScope.launch {
+                    delay(2300)
+                    incomingSnowIds = incomingSnowIds - justSentIds
+                }
+            }
+            return@LaunchedEffect
+        }
+
         val addedIds = currentIds - knownMessageIds
         knownMessageIds = currentIds
-        val incomingIds = messages.filter { it.id in addedIds && !it.isMine }.map { it.id }.toSet()
-        if (incomingIds.isNotEmpty()) {
-            incomingSnowIds = incomingSnowIds + incomingIds
+
+        val baseline = ownSendBaseline
+        val newMessages = messages.filter { it.id in addedIds }
+        val snowIds = buildSet {
+            addAll(newMessages.filter { !it.isMine }.map { it.id })
+            if (baseline != null) {
+                addAll(newMessages.filter { it.isMine && it.id !in baseline }.map { it.id })
+            }
+        }
+
+        if (baseline != null && newMessages.any { it.isMine && it.id !in baseline }) {
+            ownSendBaseline = null
+        }
+
+        if (snowIds.isNotEmpty()) {
+            incomingSnowIds = incomingSnowIds + snowIds
             snowScope.launch {
-                delay(900)
-                incomingSnowIds = incomingSnowIds - incomingIds
+                delay(2300)
+                incomingSnowIds = incomingSnowIds - snowIds
             }
         }
     }
@@ -1597,8 +1637,8 @@ fun ChatScreen(
                                         IconButton(
                                             modifier = Modifier.size(48.dp).background(pulseGradient, CircleShape),
                                             onClick = {
+                                                if (editingMsg == null) ownSendBaseline = messageIds.toSet()
                                                 onSend(input.trim())
-                                                if (editingMsg == null) sendSnowBurst++
                                                 input = ""
                                                 if (!isSaved) onTyping(false)
                                             }
@@ -1609,11 +1649,6 @@ fun ChatScreen(
                                                     if (edit) tr("Сохранить", "Save") else tr("Отправить", "Send"),
                                                     tint = Color.White, modifier = Modifier.size(22.dp)
                                                 )
-                                            }
-                                        }
-                                        if (sendSnowBurst > 0) {
-                                            key(sendSnowBurst) {
-                                                SnowflakeBurst(Modifier.matchParentSize(), spreadX = 3.2f, spreadY = 3.0f)
                                             }
                                         }
                                     }
@@ -1720,7 +1755,7 @@ fun ChatScreen(
                                                 onPin = onPin?.let { f -> { f(row) } },
                                                 onUnpin = onUnpin,
                                                 onQuoteClick = jumpTo,
-                                                 snowBurst = row.id in incomingSnowIds
+                                                snowBurst = row.id in incomingSnowIds
                                             ) { onDeleteMessage(row.id) }
                                         }
                                     }
