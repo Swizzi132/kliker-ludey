@@ -1595,7 +1595,7 @@ fun ChatScreen(
                                             modifier = Modifier.size(48.dp).background(pulseGradient, CircleShape),
                                             onClick = {
                                                 onSend(input.trim())
-                                                sendSnowBurst++
+                                                if (editingMsg == null) sendSnowBurst++
                                                 input = ""
                                                 if (!isSaved) onTyping(false)
                                             }
@@ -1802,10 +1802,6 @@ private fun GiftMessage(
                     senderName = message.senderName.ifBlank { otherName },
                     isMine = message.isMine
                 )
-            }
-            if (snowBurst) {
-                SnowflakeBurst(Modifier.align(Alignment.Center))
-            }
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(
@@ -2322,7 +2318,6 @@ fun MessageBubble(
         horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start
     ) {
         Box {
-            Box {
             Box(
                 modifier = Modifier
                     .widthIn(max = 368.dp)
@@ -2441,6 +2436,9 @@ fun MessageBubble(
                         }
                     }
                 }
+            }
+            if (snowBurst) {
+                SnowflakeBurst(Modifier.align(Alignment.Center))
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 if (onReply != null) {
